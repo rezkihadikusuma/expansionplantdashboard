@@ -458,6 +458,10 @@
                         <i class="fa-solid fa-cart-shopping w-5"></i>
                         <span>Procurement</span>
                     </a>
+                    <a href="#action-tracker" data-page-link="action-tracker" onclick="showDashboardPage('action-tracker', event)" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white font-medium">
+                        <i class="fa-solid fa-list-check w-5"></i>
+                        <span>Action Tracker</span>
+                    </a>
                     <a href="#history" id="historyNavLink" data-page-link="history" onclick="showDashboardPage('history', event)" class="hidden flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white font-medium">
                         <i class="fa-solid fa-clock-rotate-left w-5"></i>
                         <span>History</span>
@@ -705,9 +709,9 @@
                                     <th class="py-3 px-3 font-semibold">No TOR</th>
                                     <th class="py-3 px-3 font-semibold">Request</th>
                                     <th class="py-3 px-3 font-semibold">No PR</th>
-                                    <th class="py-3 px-3 font-semibold">Tanggal PR</th>
+                                    <th class="py-3 px-3 font-semibold">PR Date</th>
                                     <th class="py-3 px-3 font-semibold">No PO</th>
-                                    <th class="py-3 px-3 font-semibold">Tanggal PO</th>
+                                    <th class="py-3 px-3 font-semibold">PO Date</th>
                                     <th class="py-3 px-3 font-semibold">SES/GR</th>
                                 </tr></thead>
                                 <tbody id="procurement-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
@@ -846,10 +850,122 @@
                     </section>
                 </section>
 
+                <section id="action-trackerPage" class="hidden space-y-6">
+                    <div class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-darkCard sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 class="text-xl font-bold">Action Tracker Dashboard</h2>
+                            <p id="action-tracker-project-name" class="mt-1 text-sm text-slate-500 dark:text-slate-400">Toka Tindung Plant Expansion</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="loadActionTracker()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800">
+                                <i class="fa-solid fa-arrows-rotate mr-1"></i>Refresh
+                            </button>
+                            <button type="button" data-editor-only onclick="openActionTrackerModal()" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+                                <i class="fa-solid fa-plus mr-1"></i>Add Action
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+                        <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-darkCard"><p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Tasks</p><p id="action-tracker-total" class="mt-2 text-2xl font-bold">0</p></article>
+                        <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-darkCard"><p class="text-xs font-medium text-slate-500 dark:text-slate-400">Open</p><p id="action-tracker-open" class="mt-2 text-2xl font-bold text-blue-600 dark:text-blue-300">0</p></article>
+                        <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-darkCard"><p class="text-xs font-medium text-slate-500 dark:text-slate-400">Closed</p><p id="action-tracker-closed" class="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-300">0</p></article>
+                        <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-darkCard"><p class="text-xs font-medium text-slate-500 dark:text-slate-400">% Complete</p><p id="action-tracker-complete" class="mt-2 text-2xl font-bold">0%</p><div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"><div id="action-tracker-progress-bar" class="h-full rounded-full bg-emerald-500 transition-all" style="width:0%"></div></div><p id="action-tracker-progress-detail" class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">0 of 0 closed</p></article>
+                        <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-darkCard"><p class="text-xs font-medium text-slate-500 dark:text-slate-400">Overdue</p><p id="action-tracker-overdue" class="mt-2 text-2xl font-bold text-red-600 dark:text-red-300">0</p></article>
+                        <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-darkCard"><p class="text-xs font-medium text-slate-500 dark:text-slate-400">Due ≤ 7 days</p><p id="action-tracker-due-soon" class="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-300">0</p></article>
+                        <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-darkCard"><p class="text-xs font-medium text-slate-500 dark:text-slate-400">Blocked</p><p id="action-tracker-blocked" class="mt-2 text-2xl font-bold text-violet-600 dark:text-violet-300">0</p></article>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-darkCard">
+                            <div class="border-b border-slate-200 p-5 dark:border-slate-700"><h3 class="font-bold">Department Summary</h3></div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full min-w-[560px] text-left text-sm">
+                                    <thead class="text-xs uppercase text-slate-500 dark:text-slate-400"><tr class="border-b border-slate-200 dark:border-slate-700"><th class="px-4 py-3">Department</th><th class="px-3 py-3">Total</th><th class="px-3 py-3">Open</th><th class="px-3 py-3">Closed</th><th class="px-3 py-3">% Done</th></tr></thead>
+                                    <tbody id="action-tracker-department-summary" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-darkCard">
+                            <div class="border-b border-slate-200 p-5 dark:border-slate-700"><h3 class="font-bold">Overdue by Risk Level</h3></div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm">
+                                    <thead class="text-xs uppercase text-slate-500 dark:text-slate-400"><tr class="border-b border-slate-200 dark:border-slate-700"><th class="px-4 py-3">Risk Level</th><th class="px-4 py-3">Overdue</th></tr></thead>
+                                    <tbody id="action-tracker-overdue-risk" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-darkCard">
+                        <div class="border-b border-slate-200 p-5 dark:border-slate-700"><h3 class="font-bold">Overdue Tasks & Risk</h3></div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[850px] text-left text-sm">
+                                <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400"><tr><th class="px-4 py-3">Action Item</th><th class="px-3 py-3">Department</th><th class="px-3 py-3">Owner</th><th class="px-3 py-3">Days Overdue</th><th class="px-3 py-3">Risk Level</th><th class="px-3 py-3">Risk / Impact if Delayed</th></tr></thead>
+                                <tbody id="action-tracker-overdue-table" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-darkCard">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5 dark:border-slate-700">
+                            <div><h3 class="font-bold">Action Calendar</h3><p id="action-tracker-calendar-summary" class="mt-1 text-xs text-slate-500 dark:text-slate-400"></p></div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="changeActionTrackerMonth(-1)" class="rounded-lg border border-slate-300 px-3 py-2 hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                                <span id="action-tracker-calendar-month" class="min-w-32 text-center text-sm font-semibold"></span>
+                                <button type="button" onclick="changeActionTrackerMonth(1)" class="rounded-lg border border-slate-300 px-3 py-2 hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[900px] table-fixed text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-500 dark:bg-slate-800 dark:text-slate-400"><tr><th class="p-3">Monday</th><th class="p-3">Tuesday</th><th class="p-3">Wednesday</th><th class="p-3">Thursday</th><th class="p-3">Friday</th><th class="p-3">Saturday</th><th class="p-3">Sunday</th></tr></thead>
+                                <tbody id="action-tracker-calendar" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+                            </table>
+                        </div>
+                        <p class="px-5 py-3 text-xs text-slate-500 dark:text-slate-400">Due date calendar · <span class="text-amber-600 dark:text-amber-300">Open and upcoming</span> · <span class="text-red-600 dark:text-red-300">Overdue</span> · <span class="text-emerald-600 dark:text-emerald-300">Done</span></p>
+                    </section>
+
+                    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-darkCard">
+                        <div class="flex flex-col gap-4 border-b border-slate-200 p-5 dark:border-slate-700 lg:flex-row lg:items-end lg:justify-between">
+                            <div><h3 class="font-bold">Action Register</h3><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Update owners, due dates, status, risk, and latest notes from this list.</p></div>
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div><label for="action-tracker-department-filter" class="mb-1 block text-xs font-semibold text-slate-500">Department</label><select id="action-tracker-department-filter" onchange="renderActionTracker()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"><option value="all">All Departments</option></select></div>
+                                <div><label for="action-tracker-status-filter" class="mb-1 block text-xs font-semibold text-slate-500">Status</label><select id="action-tracker-status-filter" onchange="renderActionTracker()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"><option value="all">All Statuses</option></select></div>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[1500px] text-left text-sm">
+                                <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400"><tr>
+                                    <th class="px-3 py-3">No</th><th class="px-3 py-3">Action Item / Detail</th><th class="px-3 py-3">Department</th><th class="px-3 py-3">Owner</th><th class="px-3 py-3">Date Raised</th><th class="px-3 py-3">Due Date</th><th class="px-3 py-3">Priority</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Days Left</th><th class="px-3 py-3">Flag</th><th class="px-3 py-3">Risk</th><th class="px-3 py-3">Latest Update</th><th class="px-3 py-3">Actions</th>
+                                </tr></thead>
+                                <tbody id="action-tracker-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
                 <section id="historyPage" class="hidden space-y-6">
                     <div class="bg-white dark:bg-darkCard rounded-xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
                         <h2 class="text-xl font-bold">History</h2>
                         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Audit trail of project and account changes, including who made each change and when.</p>
+                        <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="history-section-filter" class="mb-1 block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Section</label>
+                                <select id="history-section-filter" onchange="renderHistory(historyItems)" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
+                                    <option value="all">All Sections</option>
+                                    <option value="Equipment">Equipment</option>
+                                    <option value="Procurement">Procurement</option>
+                                    <option value="Package">Package</option>
+                                    <option value="Action Tracker">Action Tracker</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="history-user-filter" class="mb-1 block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">User</label>
+                                <select id="history-user-filter" onchange="renderHistory(historyItems)" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
+                                    <option value="all">All Users</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                     <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darkCard shadow-sm">
                         <div class="overflow-x-auto">
@@ -932,7 +1048,7 @@
                 <input id="procurementItemId" type="hidden">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div><label for="procurementItemType" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Type</label><select id="procurementItemType" required class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"><option>Service</option><option>Goods</option></select></div>
-                    <div><label for="procurementItemStatus" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label><select id="procurementItemStatus" required class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"><option>Request</option><option>Purchase Requisition</option><option>Purchase Order</option><option>Service Entry Sheet/Goods Receipt</option></select></div>
+                    <div><label for="procurementItemStatus" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label><select id="procurementItemStatus" required onchange="applyProcurementStatusStyle(this)" class="w-full rounded-full border-0 px-3 py-2.5 text-sm font-semibold"><option>Request</option><option>Purchase Requisition</option><option>Purchase Order</option><option>Service Entry Sheet/Goods Receipt</option></select></div>
                     <div class="sm:col-span-2"><label for="procurementItemName" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Item Name</label><input id="procurementItemName" type="text" required maxlength="200" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementUnit" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Unit</label><input id="procurementUnit" type="text" maxlength="80" placeholder="e.g. ea, set, lot" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementQuantity" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Qty</label><input id="procurementQuantity" type="number" min="0.000001" step="0.000001" value="1" oninput="updateProcurementOverallValueDisplay()" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
@@ -945,9 +1061,9 @@
                     <div><label for="procurementTorNo" class="block text-xs font-semibold uppercase text-slate-500 mb-1">No TOR</label><input id="procurementTorNo" maxlength="160" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementRequestDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Request Date</label><input id="procurementRequestDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementPrNo" class="block text-xs font-semibold uppercase text-slate-500 mb-1">No PR</label><input id="procurementPrNo" maxlength="160" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
-                    <div><label for="procurementPrDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tanggal PR</label><input id="procurementPrDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
+                    <div><label for="procurementPrDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">PR Date</label><input id="procurementPrDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementPoNo" class="block text-xs font-semibold uppercase text-slate-500 mb-1">No PO</label><input id="procurementPoNo" maxlength="160" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
-                    <div><label for="procurementPoDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tanggal PO</label><input id="procurementPoDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
+                    <div><label for="procurementPoDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">PO Date</label><input id="procurementPoDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementSesGrDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">SES/GR Date</label><input id="procurementSesGrDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div class="sm:col-span-2"><label for="procurementDescription" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Description</label><textarea id="procurementDescription" rows="4" maxlength="10000" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" placeholder="Describe the service or goods"></textarea></div>
                 </div>
@@ -1406,6 +1522,37 @@
         </section>
     </div>
 
+    <div id="modalActionTracker" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 hidden">
+        <div class="m-4 max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl dark:bg-darkCard">
+            <div class="mb-5 flex items-start justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-700">
+                <div><h3 id="action-tracker-modal-title" class="text-lg font-bold">Add Action</h3><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage the action register entry.</p></div>
+                <button type="button" onclick="toggleModal('modalActionTracker')" class="rounded-lg p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white" aria-label="Close"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="formActionTracker" onsubmit="saveActionTracker(event)" class="space-y-4">
+                <input id="action-tracker-record-id" type="hidden">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="sm:col-span-2"><label for="action-tracker-action-item" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Action Item</label><input id="action-tracker-action-item" type="text" maxlength="500" required class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></div>
+                    <div class="sm:col-span-2"><label for="action-tracker-detail" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Detail / Notes</label><textarea id="action-tracker-detail" rows="2" maxlength="10000" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea></div>
+                    <div><label for="action-tracker-department" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Department</label><select id="action-tracker-department" required class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></select></div>
+                    <div><label for="action-tracker-owner" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Owner (PIC)</label><input id="action-tracker-owner" type="text" maxlength="500" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></div>
+                    <div><label for="action-tracker-requested-by" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Requested By</label><input id="action-tracker-requested-by" type="text" maxlength="300" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></div>
+                    <div><label for="action-tracker-date-raised" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Date Raised</label><input id="action-tracker-date-raised" type="date" required class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></div>
+                    <div><label for="action-tracker-due-date" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Due Date</label><input id="action-tracker-due-date" type="date" required class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></div>
+                    <div><label for="action-tracker-priority" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Priority</label><select id="action-tracker-priority" required class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></select></div>
+                    <div><label for="action-tracker-status" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Status</label><select id="action-tracker-status" required onchange="syncActionTrackerClosedDate()" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></select></div>
+                    <div><label for="action-tracker-date-closed" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Date Closed</label><input id="action-tracker-date-closed" type="date" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></div>
+                    <div><label for="action-tracker-risk-level" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Risk Level</label><select id="action-tracker-risk-level" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></select></div>
+                    <div class="sm:col-span-2"><label for="action-tracker-risk-impact" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Risk / Impact if Delayed</label><textarea id="action-tracker-risk-impact" rows="2" maxlength="10000" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea></div>
+                    <div class="sm:col-span-2"><label for="action-tracker-latest-update" class="mb-1 block text-xs font-semibold uppercase text-slate-500">Latest Update</label><textarea id="action-tracker-latest-update" rows="3" maxlength="10000" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea></div>
+                </div>
+                <div class="flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-700">
+                    <button type="button" onclick="toggleModal('modalActionTracker')" class="rounded-lg bg-slate-200 px-4 py-2 text-xs font-semibold dark:bg-slate-700">Cancel</button>
+                    <button id="action-tracker-save-button" type="submit" class="rounded-lg bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700">Save Action</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- AUTHENTICATION, PROFILE & DASHBOARD LOGIC -->
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVubZ9IzewkaicPQvblD10Y94zqS0zUvYKGQl1125IQ_ZaP948ur2zGHNEBRFiembb/exec";
@@ -1430,6 +1577,20 @@
             'Purchase Order',
             'Service Entry Sheet/Goods Receipt'
         ];
+        const PROCUREMENT_STATUS_CLASSES = {
+            'Request': 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300',
+            'Purchase Requisition': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+            'Purchase Order': 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
+            'Service Entry Sheet/Goods Receipt': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300'
+        };
+
+        function applyProcurementStatusStyle(select) {
+            if (!select) return;
+            Object.values(PROCUREMENT_STATUS_CLASSES).forEach(classes => {
+                select.classList.remove(...classes.split(' '));
+            });
+            select.classList.add(...(PROCUREMENT_STATUS_CLASSES[select.value] || PROCUREMENT_STATUS_CLASSES.Request).split(' '));
+        }
         const PROCUREMENT_FILE_TYPES = [
             'Equipment Photo',
             'Authority to Commit (ATC) Form',
@@ -1594,6 +1755,10 @@
         let selectedProcurementType = 'all';
         let selectedProcurementStatus = 'all';
         let procurementPreviewObjectUrls = [];
+        let historyItems = [];
+        let actionTrackerItems = [];
+        let actionTrackerLookups = null;
+        let actionTrackerMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
         let currentPage = 'package';
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -2846,9 +3011,11 @@
                 }
                 records[type] = result.items;
                 renderRecords(type);
+                return true;
             } catch (error) {
                 console.error(`Failed to load ${type}:`, error);
                 tbody.textContent = `Failed to load data from the spreadsheet: ${error.message}`;
+                return false;
             }
         }
 
@@ -4126,6 +4293,10 @@
 
         function filterCurrentTable() {
             const query = document.getElementById('recordSearch').value.trim().toLocaleLowerCase();
+            if (currentPage === 'history') {
+                renderHistory(historyItems);
+                return;
+            }
             if (currentPage === 'equipment') {
                 equipmentCurrentPage = 1;
                 renderRecords('equipment');
@@ -4133,6 +4304,10 @@
             }
             if (currentPage === 'procurement') {
                 renderProcurementItems();
+                return;
+            }
+            if (currentPage === 'action-tracker') {
+                if (actionTrackerLookups) renderActionTrackerList();
                 return;
             }
             document.querySelectorAll(`#${currentPage}-table-body tr`).forEach(row => {
@@ -4302,9 +4477,516 @@
                 }
                 procurementItems = result.items;
                 renderProcurementItems();
+                return true;
             } catch (error) {
                 console.error('Failed to load procurement data:', error);
                 tbody.textContent = `Failed to load procurement data from the spreadsheet: ${error.message}`;
+                return false;
+            }
+        }
+
+        async function loadActionTracker() {
+            const tbody = document.getElementById('action-tracker-table-body');
+            tbody.innerHTML = '<tr><td colspan="13" class="py-6 text-center text-slate-400">Loading Action Tracker...</td></tr>';
+            try {
+                const params = new URLSearchParams({ action: 'get_action_tracker', token: getAuthToken() });
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: params.toString()
+                });
+                if (!response.ok) throw new Error(`The server returned HTTP ${response.status}.`);
+                const result = await response.json();
+                if (result.status !== 'success' || !Array.isArray(result.items) || !result.lookups) {
+                    throw new Error(result.message || 'The server did not return Action Tracker data and Legend values.');
+                }
+                actionTrackerItems = result.items;
+                actionTrackerLookups = result.lookups;
+                populateActionTrackerLookupControls();
+                document.getElementById('action-tracker-project-name').textContent =
+                    actionTrackerLookups.projectName || 'Toka Tindung Plant Expansion';
+                renderActionTracker();
+                return true;
+            } catch (error) {
+                console.error('Failed to load Action Tracker:', error);
+                tbody.innerHTML = '';
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 13;
+                cell.className = 'py-6 text-center text-red-600 dark:text-red-400';
+                cell.textContent = `Failed to load Action Tracker: ${error.message}`;
+                row.appendChild(cell);
+                tbody.appendChild(row);
+                return false;
+            }
+        }
+
+        function setActionTrackerSelectOptions(select, options, firstLabel = '') {
+            const selectedValue = select.value;
+            select.replaceChildren();
+            if (firstLabel) select.appendChild(new Option(firstLabel, ''));
+            options.forEach(option => select.appendChild(new Option(option, option)));
+            if (options.includes(selectedValue)) select.value = selectedValue;
+            else if (!firstLabel && options.length) select.value = options[0];
+            else if (firstLabel) select.value = '';
+        }
+
+        function populateActionTrackerLookupControls() {
+            if (!actionTrackerLookups) return;
+            const lookups = actionTrackerLookups;
+            setActionTrackerSelectOptions(document.getElementById('action-tracker-department'), lookups.department);
+            setActionTrackerSelectOptions(document.getElementById('action-tracker-priority'), lookups.priority);
+            setActionTrackerSelectOptions(document.getElementById('action-tracker-status'), lookups.status);
+            setActionTrackerSelectOptions(document.getElementById('action-tracker-risk-level'), lookups.riskLevel || [], 'Not rated');
+
+            const departmentFilter = document.getElementById('action-tracker-department-filter');
+            const selectedDepartment = departmentFilter.value;
+            departmentFilter.replaceChildren(new Option('All Departments', 'all'));
+            lookups.department.forEach(value => departmentFilter.appendChild(new Option(value, value)));
+            departmentFilter.value = lookups.department.includes(selectedDepartment) ? selectedDepartment : 'all';
+
+            const statusFilter = document.getElementById('action-tracker-status-filter');
+            const selectedStatus = statusFilter.value;
+            statusFilter.replaceChildren(new Option('All Statuses', 'all'));
+            lookups.status.forEach(value => statusFilter.appendChild(new Option(value, value)));
+            statusFilter.value = lookups.status.includes(selectedStatus) ? selectedStatus : 'all';
+        }
+
+        function getActionTrackerDateMetrics(item) {
+            const match = String(item.dueDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!match) return { daysLeft: null, overdue: false, dueSoon: false };
+            const due = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            const now = new Date();
+            const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+            const daysLeft = Math.round((due - today) / 86400000);
+            const isOpen = !['Done', 'Cancelled'].includes(item.status);
+            return {
+                daysLeft,
+                overdue: isOpen && daysLeft < 0,
+                dueSoon: isOpen && daysLeft >= 0 && daysLeft <= Number(actionTrackerLookups?.dueSoonDays ?? 3),
+                dueWithinSevenDays: isOpen && daysLeft >= 0 && daysLeft <= 7
+            };
+        }
+
+        function actionTrackerDateText(value) {
+            const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!match) return '—';
+            return new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'short', year: 'numeric' })
+                .format(new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+        }
+
+        function actionTrackerPill(value, kind) {
+            const colors = {
+                status: {
+                    'Open': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+                    'In Progress': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300',
+                    'Blocked': 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',
+                    'Done': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+                    'Cancelled': 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                },
+                priority: {
+                    'High': 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',
+                    'Medium': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+                    'Low': 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                },
+                risk: {
+                    'High': 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',
+                    'Medium': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+                    'Low': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
+                },
+                flag: {
+                    'Overdue': 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',
+                    'Due soon': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+                    'On track': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+                    'Closed': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+                    'Cancelled': 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                }
+            };
+            const badge = document.createElement('span');
+            badge.className = `inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${colors[kind]?.[value] || 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`;
+            badge.textContent = value || (kind === 'risk' ? 'Not rated' : '—');
+            return badge;
+        }
+
+        function renderActionTracker() {
+            if (!actionTrackerLookups) return;
+            const items = actionTrackerItems;
+            const countedItems = items.filter(item => item.status !== 'Cancelled');
+            const closedItems = countedItems.filter(item => item.status === 'Done');
+            const openItems = countedItems.filter(item => item.status !== 'Done');
+            const overdueItems = openItems.filter(item => getActionTrackerDateMetrics(item).overdue);
+            const dueSoonItems = openItems.filter(item => getActionTrackerDateMetrics(item).dueWithinSevenDays);
+            const blockedItems = openItems.filter(item => item.status === 'Blocked');
+            const percentage = countedItems.length ? Math.round((closedItems.length / countedItems.length) * 100) : 0;
+
+            document.getElementById('action-tracker-total').textContent = countedItems.length;
+            document.getElementById('action-tracker-open').textContent = openItems.length;
+            document.getElementById('action-tracker-closed').textContent = closedItems.length;
+            document.getElementById('action-tracker-complete').textContent = `${percentage}%`;
+            document.getElementById('action-tracker-progress-bar').style.width = `${percentage}%`;
+            document.getElementById('action-tracker-progress-detail').textContent = `${closedItems.length} of ${countedItems.length} closed`;
+            document.getElementById('action-tracker-overdue').textContent = overdueItems.length;
+            document.getElementById('action-tracker-due-soon').textContent = dueSoonItems.length;
+            document.getElementById('action-tracker-blocked').textContent = blockedItems.length;
+
+            const departments = [...new Set([
+                ...(actionTrackerLookups.department || []),
+                ...items.map(item => item.department).filter(Boolean)
+            ])];
+            const departmentBody = document.getElementById('action-tracker-department-summary');
+            departmentBody.replaceChildren();
+            departments.forEach(department => {
+                const group = countedItems.filter(item => item.department === department);
+                const done = group.filter(item => item.status === 'Done').length;
+                const open = group.length - done;
+                const row = document.createElement('tr');
+                [department, group.length, open, done, `${group.length ? Math.round(done / group.length * 100) : 0}%`]
+                    .forEach((value, index) => {
+                        const cell = document.createElement('td');
+                        cell.className = `px-4 py-3 ${index === 0 ? 'font-medium' : 'text-slate-600 dark:text-slate-300'}`;
+                        if (index === 4) appendActionTrackerProgress(cell, Math.round(group.length ? done / group.length * 100 : 0));
+                        else cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+                departmentBody.appendChild(row);
+            });
+            const totalDepartmentRow = document.createElement('tr');
+            totalDepartmentRow.className = 'bg-slate-50 font-bold dark:bg-slate-800';
+            [
+                'TOTAL',
+                countedItems.length,
+                openItems.length,
+                closedItems.length,
+                percentage
+            ].forEach((value, index) => {
+                const cell = document.createElement('td');
+                cell.className = 'px-4 py-3';
+                if (index === 4) appendActionTrackerProgress(cell, value);
+                else cell.textContent = value;
+                totalDepartmentRow.appendChild(cell);
+            });
+            departmentBody.appendChild(totalDepartmentRow);
+
+            const riskOrder = [...new Set([...(actionTrackerLookups.riskLevel || []), 'Not rated'])];
+            const riskBody = document.getElementById('action-tracker-overdue-risk');
+            riskBody.replaceChildren();
+            riskOrder.forEach(risk => {
+                const count = overdueItems.filter(item => (item.riskLevel || 'Not rated') === risk).length;
+                const row = document.createElement('tr');
+                const label = document.createElement('td');
+                label.className = 'px-4 py-3 font-medium';
+                label.textContent = risk;
+                const total = document.createElement('td');
+                total.className = 'px-4 py-3';
+                total.textContent = count;
+                row.append(label, total);
+                riskBody.appendChild(row);
+            });
+            const riskTotalRow = document.createElement('tr');
+            riskTotalRow.className = 'bg-slate-50 font-bold dark:bg-slate-800';
+            riskTotalRow.innerHTML = `<td class="px-4 py-3">TOTAL</td><td class="px-4 py-3">${overdueItems.length}</td>`;
+            riskBody.appendChild(riskTotalRow);
+
+            const overdueBody = document.getElementById('action-tracker-overdue-table');
+            overdueBody.replaceChildren();
+            if (!overdueItems.length) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 6;
+                cell.className = 'py-5 text-center text-slate-400';
+                cell.textContent = 'No overdue actions.';
+                row.appendChild(cell);
+                overdueBody.appendChild(row);
+            } else {
+                [...overdueItems].sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate))).forEach(item => {
+                    const row = document.createElement('tr');
+                    const actionCell = document.createElement('td');
+                    actionCell.className = 'px-4 py-3';
+                    actionCell.textContent = `${item.no ? `${item.no}  ` : ''}${item.actionItem}`;
+                    const values = [item.department || '—', item.owner || '—', Math.abs(getActionTrackerDateMetrics(item).daysLeft), item.riskLevel || 'Not rated', item.riskImpact || '—'];
+                    row.appendChild(actionCell);
+                    values.forEach(value => {
+                        const cell = document.createElement('td');
+                        cell.className = 'px-3 py-3 text-slate-600 dark:text-slate-300';
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+                    overdueBody.appendChild(row);
+                });
+            }
+
+            renderActionTrackerCalendar();
+            renderActionTrackerList();
+        }
+
+        function appendActionTrackerProgress(cell, percentage) {
+            const label = document.createElement('span');
+            label.className = 'text-xs font-medium';
+            label.textContent = `${percentage}%`;
+            const track = document.createElement('div');
+            track.className = 'mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700';
+            const fill = document.createElement('div');
+            fill.className = 'h-full rounded-full bg-blue-500';
+            fill.style.width = `${percentage}%`;
+            track.appendChild(fill);
+            cell.append(label, track);
+        }
+
+        function renderActionTrackerCalendar() {
+            const year = actionTrackerMonth.getFullYear();
+            const month = actionTrackerMonth.getMonth();
+            const monthName = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(actionTrackerMonth);
+            document.getElementById('action-tracker-calendar-month').textContent = monthName;
+            const dueThisMonth = actionTrackerItems.filter(item => {
+                const match = String(item.dueDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                return match && Number(match[1]) === year && Number(match[2]) - 1 === month && item.status !== 'Cancelled';
+            });
+            document.getElementById('action-tracker-calendar-summary').textContent =
+                `${dueThisMonth.length} action${dueThisMonth.length === 1 ? '' : 's'} due in ${monthName}.`;
+            const calendar = document.getElementById('action-tracker-calendar');
+            calendar.replaceChildren();
+            const firstDate = new Date(year, month, 1);
+            const offset = (firstDate.getDay() + 6) % 7;
+            const gridStart = new Date(year, month, 1 - offset);
+            for (let week = 0; week < 6; week++) {
+                const row = document.createElement('tr');
+                for (let weekday = 0; weekday < 7; weekday++) {
+                    const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + week * 7 + weekday);
+                    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                    const cell = document.createElement('td');
+                    cell.className = `h-24 border-r border-slate-200 p-2 align-top dark:border-slate-700 ${date.getMonth() === month ? '' : 'bg-slate-50/70 text-slate-400 dark:bg-slate-900/40'}`;
+                    const dayLabel = document.createElement('p');
+                    dayLabel.className = 'mb-1 font-semibold';
+                    dayLabel.textContent = date.getDate();
+                    cell.appendChild(dayLabel);
+                    actionTrackerItems.filter(item => item.dueDate === key && item.status !== 'Cancelled').forEach(item => {
+                        const metrics = getActionTrackerDateMetrics(item);
+                        const entry = document.createElement(canEditProjectData() ? 'button' : 'p');
+                        if (canEditProjectData()) {
+                            entry.type = 'button';
+                            entry.addEventListener('click', () => openActionTrackerModal(item.id));
+                        }
+                        entry.className = `mb-1 block w-full truncate rounded px-1.5 py-1 text-left ${item.status === 'Done' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300' : metrics.overdue ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'}`;
+                        entry.title = `${item.no ? `${item.no} ` : ''}${item.actionItem} [${item.owner || 'No owner'}]`;
+                        entry.textContent = `${item.status === 'Done' ? '✓' : '•'} ${item.no ? `${item.no} ` : ''}${item.actionItem}`;
+                        cell.appendChild(entry);
+                    });
+                    row.appendChild(cell);
+                }
+                calendar.appendChild(row);
+            }
+        }
+
+        function renderActionTrackerList() {
+            const tbody = document.getElementById('action-tracker-table-body');
+            tbody.replaceChildren();
+            const query = document.getElementById('recordSearch').value.trim().toLocaleLowerCase();
+            const department = document.getElementById('action-tracker-department-filter').value;
+            const status = document.getElementById('action-tracker-status-filter').value;
+            const filtered = actionTrackerItems.filter(item =>
+                (department === 'all' || item.department === department) &&
+                (status === 'all' || item.status === status) &&
+                (!query || Object.values(item).join(' ').toLocaleLowerCase().includes(query))
+            );
+            if (!filtered.length) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 13;
+                cell.className = 'py-6 text-center text-slate-400';
+                cell.textContent = actionTrackerItems.length ? 'No actions match the selected filters.' : 'No Action Tracker items found in the spreadsheet.';
+                row.appendChild(cell);
+                tbody.appendChild(row);
+                return;
+            }
+            [...filtered].sort((a, b) => Number(a.no) - Number(b.no)).forEach(item => {
+                const row = document.createElement('tr');
+                const metrics = getActionTrackerDateMetrics(item);
+                const values = [
+                    item.no || '—',
+                    item.actionItem,
+                    item.department || '—',
+                    item.owner || '—',
+                    actionTrackerDateText(item.dateRaised),
+                    actionTrackerDateText(item.dueDate),
+                    item.priority || '—',
+                    item.status || '—',
+                    ['Done', 'Cancelled'].includes(item.status) ? (item.status === 'Done' ? 'Closed' : 'Cancelled') : metrics.daysLeft === null ? '—' : metrics.daysLeft,
+                    ['Done', 'Cancelled'].includes(item.status) ? (item.status === 'Done' ? 'Closed' : 'Cancelled') : metrics.overdue ? 'Overdue' : metrics.dueSoon ? 'Due soon' : 'On track',
+                    item.riskLevel || 'Not rated',
+                    item.latestUpdate || '—'
+                ];
+                values.forEach((value, index) => {
+                    const cell = document.createElement('td');
+                    cell.className = 'px-3 py-3 align-top text-slate-600 dark:text-slate-300';
+                    if (index === 1) {
+                        const title = document.createElement('p');
+                        title.className = 'font-medium text-slate-900 dark:text-slate-100';
+                        title.textContent = value;
+                        const detail = document.createElement('p');
+                        detail.className = 'mt-1 whitespace-pre-wrap text-xs text-slate-500 dark:text-slate-400';
+                        detail.textContent = item.detailNotes || '';
+                        cell.append(title, detail);
+                    } else if (index === 6) {
+                        cell.appendChild(actionTrackerPill(item.priority, 'priority'));
+                    } else if (index === 7) {
+                        cell.appendChild(actionTrackerPill(item.status, 'status'));
+                    } else if (index === 8) {
+                        const days = ['Done', 'Cancelled'].includes(item.status) ? (item.status === 'Done' ? 'Closed' : 'Cancelled') : metrics.daysLeft === null ? '—' : String(metrics.daysLeft);
+                        cell.textContent = days;
+                        if (metrics.overdue) cell.classList.add('font-bold', 'text-red-600', 'dark:text-red-300');
+                        else if (metrics.dueSoon) cell.classList.add('font-semibold', 'text-amber-700', 'dark:text-amber-300');
+                    } else if (index === 9) {
+                        cell.appendChild(actionTrackerPill(value, 'flag'));
+                    } else if (index === 10) {
+                        cell.appendChild(actionTrackerPill(item.riskLevel, 'risk'));
+                    } else {
+                        cell.textContent = value;
+                    }
+                    row.appendChild(cell);
+                });
+                const actions = document.createElement('td');
+                actions.className = 'whitespace-nowrap px-3 py-3';
+                if (canEditProjectData()) {
+                    const edit = document.createElement('button');
+                    edit.type = 'button';
+                    edit.className = 'mr-2 rounded p-2 text-blue-600 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-slate-700';
+                    edit.title = 'Edit action';
+                    edit.setAttribute('aria-label', `Edit ${item.actionItem}`);
+                    edit.innerHTML = '<i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>';
+                    edit.addEventListener('click', () => openActionTrackerModal(item.id));
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'rounded p-2 text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-slate-700';
+                    remove.title = 'Delete action';
+                    remove.setAttribute('aria-label', `Delete ${item.actionItem}`);
+                    remove.innerHTML = '<i class="fa-solid fa-trash-can" aria-hidden="true"></i>';
+                    remove.addEventListener('click', () => deleteActionTracker(item.id));
+                    actions.append(edit, remove);
+                } else {
+                    actions.textContent = '—';
+                }
+                row.appendChild(actions);
+                tbody.appendChild(row);
+            });
+        }
+
+        function changeActionTrackerMonth(amount) {
+            actionTrackerMonth = new Date(actionTrackerMonth.getFullYear(), actionTrackerMonth.getMonth() + amount, 1);
+            renderActionTrackerCalendar();
+        }
+
+        function openActionTrackerModal(id = '') {
+            if (!actionTrackerLookups) {
+                alert('Action Tracker is still loading. Please wait and try again.');
+                return;
+            }
+            const item = id ? actionTrackerItems.find(record => String(record.id) === String(id)) : null;
+            if (id && !item) {
+                alert('The Action Tracker item was not found. Refresh the list and try again.');
+                return;
+            }
+            const today = new Date();
+            const todayText = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            document.getElementById('action-tracker-record-id').value = item ? item.id : '';
+            document.getElementById('action-tracker-modal-title').textContent = item ? 'Edit Action' : 'Add Action';
+            document.getElementById('action-tracker-save-button').textContent = item ? 'Save Changes' : 'Save Action';
+            const fields = {
+                'action-tracker-action-item': item?.actionItem || '',
+                'action-tracker-detail': item?.detailNotes || '',
+                'action-tracker-department': item?.department || actionTrackerLookups.department[0] || '',
+                'action-tracker-owner': item?.owner || '',
+                'action-tracker-requested-by': item?.requestedBy || '',
+                'action-tracker-date-raised': item?.dateRaised || todayText,
+                'action-tracker-due-date': item?.dueDate || '',
+                'action-tracker-priority': item?.priority || actionTrackerLookups.priority[0] || '',
+                'action-tracker-status': item?.status || (actionTrackerLookups.status.includes('Open') ? 'Open' : actionTrackerLookups.status[0] || ''),
+                'action-tracker-date-closed': item?.dateClosed || '',
+                'action-tracker-risk-level': item?.riskLevel || '',
+                'action-tracker-risk-impact': item?.riskImpact || '',
+                'action-tracker-latest-update': item?.latestUpdate || ''
+            };
+            Object.entries(fields).forEach(([fieldId, value]) => {
+                document.getElementById(fieldId).value = value;
+            });
+            toggleModal('modalActionTracker');
+        }
+
+        function syncActionTrackerClosedDate() {
+            const status = document.getElementById('action-tracker-status').value;
+            const closedDate = document.getElementById('action-tracker-date-closed');
+            if (status === 'Done' && !closedDate.value) {
+                const today = new Date();
+                closedDate.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            } else if (status !== 'Done') {
+                closedDate.value = '';
+            }
+        }
+
+        async function saveActionTracker(event) {
+            event.preventDefault();
+            const button = document.getElementById('action-tracker-save-button');
+            const previousText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Saving...';
+            try {
+                const params = new URLSearchParams({
+                    action: 'save_action_tracker',
+                    token: getAuthToken(),
+                    id: document.getElementById('action-tracker-record-id').value,
+                    actionItem: document.getElementById('action-tracker-action-item').value.trim(),
+                    detailNotes: document.getElementById('action-tracker-detail').value.trim(),
+                    department: document.getElementById('action-tracker-department').value,
+                    owner: document.getElementById('action-tracker-owner').value.trim(),
+                    requestedBy: document.getElementById('action-tracker-requested-by').value.trim(),
+                    dateRaised: document.getElementById('action-tracker-date-raised').value,
+                    dueDate: document.getElementById('action-tracker-due-date').value,
+                    priority: document.getElementById('action-tracker-priority').value,
+                    status: document.getElementById('action-tracker-status').value,
+                    dateClosed: document.getElementById('action-tracker-date-closed').value,
+                    riskLevel: document.getElementById('action-tracker-risk-level').value,
+                    riskImpact: document.getElementById('action-tracker-risk-impact').value.trim(),
+                    latestUpdate: document.getElementById('action-tracker-latest-update').value.trim()
+                });
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: params.toString()
+                });
+                if (!response.ok) throw new Error(`The server returned HTTP ${response.status}.`);
+                const result = await response.json();
+                if (result.status !== 'success') throw new Error(result.message || 'The action was not saved.');
+                toggleModal('modalActionTracker');
+                await loadActionTracker();
+            } catch (error) {
+                console.error('Failed to save Action Tracker item:', error);
+                alert(`Failed to save the action: ${error.message}`);
+            } finally {
+                button.disabled = false;
+                button.textContent = previousText;
+            }
+        }
+
+        async function deleteActionTracker(id) {
+            const item = actionTrackerItems.find(record => String(record.id) === String(id));
+            if (!item || !confirm(`Delete action "${item.actionItem}" from the Action Tracker?`)) return;
+            try {
+                const params = new URLSearchParams({
+                    action: 'delete_action_tracker',
+                    token: getAuthToken(),
+                    id: String(item.id)
+                });
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: params.toString()
+                });
+                if (!response.ok) throw new Error(`The server returned HTTP ${response.status}.`);
+                const result = await response.json();
+                if (result.status !== 'success') throw new Error(result.message || 'The action was not deleted.');
+                await loadActionTracker();
+            } catch (error) {
+                console.error('Failed to delete Action Tracker item:', error);
+                alert(`Failed to delete the action: ${error.message}`);
             }
         }
 
@@ -4691,7 +5373,9 @@
                 if (result.status !== 'success' || !Array.isArray(result.items)) {
                     throw new Error(result.message || 'The server did not return change history.');
                 }
-                renderHistory(result.items);
+                historyItems = result.items;
+                populateHistoryUserFilter(historyItems);
+                renderHistory(historyItems);
             } catch (error) {
                 console.error('Failed to load history:', error);
                 tbody.replaceChildren();
@@ -4705,21 +5389,60 @@
             }
         }
 
+        function populateHistoryUserFilter(items) {
+            const select = document.getElementById('history-user-filter');
+            const selectedValue = select.value || 'all';
+            const usersByKey = new Map();
+            items.forEach(item => {
+                const name = String(item.userName || 'Unknown user');
+                const email = String(item.userEmail || '').trim();
+                const key = email ? `email:${email.toLocaleLowerCase()}` : `name:${name.toLocaleLowerCase()}`;
+                if (!usersByKey.has(key)) usersByKey.set(key, { key, name, email });
+            });
+            const users = [...usersByKey.values()].sort((a, b) =>
+                a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) ||
+                a.email.localeCompare(b.email, undefined, { sensitivity: 'base' })
+            );
+            select.replaceChildren(new Option('All Users', 'all'));
+            users.forEach(user => {
+                select.appendChild(new Option(
+                    user.email ? `${user.name} (${user.email})` : user.name,
+                    user.key
+                ));
+            });
+            select.value = usersByKey.has(selectedValue) || selectedValue === 'all' ? selectedValue : 'all';
+        }
+
         function renderHistory(items) {
             const tbody = document.getElementById('history-table-body');
             tbody.replaceChildren();
-            if (!items.length) {
+            const selectedSection = document.getElementById('history-section-filter').value;
+            const selectedUser = document.getElementById('history-user-filter').value;
+            const query = document.getElementById('recordSearch').value.trim().toLocaleLowerCase();
+            const visibleItems = items.filter(item => {
+                const userKey = item.userEmail
+                    ? `email:${String(item.userEmail).trim().toLocaleLowerCase()}`
+                    : `name:${String(item.userName || 'Unknown user').toLocaleLowerCase()}`;
+                const searchText = [
+                    item.timestamp, item.userName, item.userEmail, item.action, item.itemType,
+                    item.itemId, item.summary, JSON.stringify(item.before || []), JSON.stringify(item.after || [])
+                ].join(' ').toLocaleLowerCase();
+                return (selectedSection === 'all' || item.itemType === selectedSection) &&
+                    (selectedUser === 'all' || userKey === selectedUser) &&
+                    (!query || searchText.includes(query));
+            });
+            if (!visibleItems.length) {
                 const row = document.createElement('tr');
                 const cell = document.createElement('td');
                 cell.colSpan = 5;
                 cell.className = 'py-6 text-center text-slate-400';
-                cell.textContent = 'No changes have been recorded yet.';
+                cell.textContent = items.length ? 'No history entries match the selected filters.' : 'No changes have been recorded yet.';
                 row.appendChild(cell);
                 tbody.appendChild(row);
                 return;
             }
 
-            items.forEach(item => {
+            visibleItems.forEach(item => {
                 const row = document.createElement('tr');
                 const before = Array.isArray(item.before) ? item.before : [];
                 const after = Array.isArray(item.after) ? item.after : [];
@@ -4730,8 +5453,7 @@
                 const cells = [
                     item.timestamp,
                     `${item.userName}${item.userEmail ? ` (${item.userEmail})` : ''}`,
-                    item.action,
-                    `${item.itemType}${item.itemId ? ` #${item.itemId}` : ''}`
+                    item.action
                 ];
                 cells.forEach(value => {
                     const cell = document.createElement('td');
@@ -4739,6 +5461,21 @@
                     cell.textContent = value;
                     row.appendChild(cell);
                 });
+                const itemCell = document.createElement('td');
+                itemCell.className = 'px-4 py-3 align-top';
+                const reference = document.createElement('button');
+                reference.type = 'button';
+                reference.className = 'text-left font-medium text-blue-600 hover:underline dark:text-accentDark';
+                reference.textContent = `${item.itemType}${item.itemId ? ` #${item.itemId}` : ''}`;
+                if (['Equipment', 'Procurement', 'Package'].includes(item.itemType) && item.itemId) {
+                    reference.title = 'Open the changed item';
+                    reference.addEventListener('click', () => openHistoryReference(item));
+                } else {
+                    reference.disabled = true;
+                    reference.className = 'cursor-default text-left text-slate-600 dark:text-slate-300';
+                }
+                itemCell.appendChild(reference);
+                row.appendChild(itemCell);
                 const changeCell = document.createElement('td');
                 changeCell.className = 'px-4 py-3 align-top';
                 const summary = document.createElement('p');
@@ -4766,7 +5503,36 @@
                 row.appendChild(changeCell);
                 tbody.appendChild(row);
             });
-            filterCurrentTable();
+        }
+
+        async function openHistoryReference(item) {
+            const pageByType = {
+                Equipment: 'equipment',
+                Procurement: 'procurement',
+                Package: 'package',
+                'Action Tracker': 'action-tracker'
+            };
+            const page = pageByType[item.itemType];
+            if (!page) return;
+            showDashboardPage(page, null, false);
+            const loaded = page === 'procurement'
+                ? await loadProcurementItems()
+                : page === 'action-tracker'
+                    ? await loadActionTracker()
+                    : await loadRecords(page);
+            if (!loaded) return;
+
+            const recordSet = page === 'procurement'
+                ? procurementItems
+                : page === 'action-tracker' ? actionTrackerItems : records[page];
+            if (!recordSet.some(record => String(record.id) === String(item.itemId))) {
+                alert(`The referenced ${item.itemType} item #${item.itemId} could not be found. Refresh the data and try again.`);
+                return;
+            }
+            if (page === 'procurement') openProcurementDetails(item.itemId);
+            else if (page === 'equipment') openEquipmentDetails(item.itemId);
+            else if (page === 'action-tracker') openActionTrackerModal(item.itemId);
+            else openPackageWorkflow(item.itemId);
         }
 
         function selectProcurementType(type) {
@@ -4840,12 +5606,6 @@
                 return;
             }
 
-            const statusClasses = {
-                'Request': 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300',
-                'Purchase Requisition': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-                'Purchase Order': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-                'Service Entry Sheet/Goods Receipt': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
-            };
             filtered.forEach(item => {
                 const row = document.createElement('tr');
                 row.dataset.searchText = [
@@ -4880,25 +5640,10 @@
 
                 const statusCell = document.createElement('td');
                 statusCell.className = 'px-3 py-2';
-                if (canEditProjectData()) {
-                    const select = document.createElement('select');
-                    select.className = 'min-w-40 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs dark:border-slate-600 dark:bg-slate-800';
-                    select.setAttribute('aria-label', `Status for ${item.name}`);
-                    PROCUREMENT_STATUSES.forEach(status => {
-                        const option = document.createElement('option');
-                        option.value = status;
-                        option.textContent = status === 'Service Entry Sheet/Goods Receipt' ? 'SES/GR' : status;
-                        select.appendChild(option);
-                    });
-                    select.value = item.status;
-                    select.addEventListener('change', () => updateProcurementStatus(item.id, select.value, select));
-                    statusCell.appendChild(select);
-                } else {
-                    const badge = document.createElement('span');
-                    badge.className = `inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[item.status] || ''}`;
-                    badge.textContent = item.status === 'Service Entry Sheet/Goods Receipt' ? 'SES/GR' : item.status;
-                    statusCell.appendChild(badge);
-                }
+                const badge = document.createElement('span');
+                badge.className = `inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${PROCUREMENT_STATUS_CLASSES[item.status] || PROCUREMENT_STATUS_CLASSES.Request}`;
+                badge.textContent = item.status === 'Service Entry Sheet/Goods Receipt' ? 'SES/GR' : item.status;
+                statusCell.appendChild(badge);
                 row.appendChild(statusCell);
 
                 const values = [
@@ -4978,6 +5723,7 @@
                 ['procurementSesGrDate', item, 'sesGrDate'],
                 ['procurementDescription', item, 'description']
             ].forEach(([fieldId, record, field]) => selectProcurementFieldValue(fieldId, record, field));
+            applyProcurementStatusStyle(document.getElementById('procurementItemStatus'));
             updateProcurementOverallValueDisplay();
             toggleModal('modalProcurement');
         }
@@ -5032,37 +5778,6 @@
             } finally {
                 button.disabled = false;
                 button.textContent = document.getElementById('procurementItemId').value ? 'Save Changes' : 'Save Item';
-            }
-        }
-
-        async function updateProcurementStatus(id, status, select) {
-            const item = procurementItems.find(record => String(record.id) === String(id));
-            if (!item) return;
-            const previousStatus = item.status;
-            select.disabled = true;
-            try {
-                const params = new URLSearchParams({
-                    action: 'save_procurement',
-                    token: getAuthToken(),
-                    id: String(item.id),
-                    ...Object.fromEntries(Object.entries(item).filter(([key]) => key !== 'id' && key !== 'attachments')),
-                    status
-                });
-                const response = await fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-                    body: params.toString()
-                });
-                if (!response.ok) throw new Error(`The server returned HTTP ${response.status}.`);
-                const result = await response.json();
-                if (result.status !== 'success' || !result.item) throw new Error(result.message || 'The status was not saved.');
-                Object.assign(item, result.item);
-                renderProcurementItems();
-            } catch (error) {
-                console.error('Failed to update procurement status:', error);
-                select.value = previousStatus;
-                select.disabled = false;
-                alert(`Failed to update item status: ${error.message}`);
             }
         }
 
@@ -5139,9 +5854,9 @@
                 ['No TOR', item.torNo],
                 ['Request', item.requestDate],
                 ['No PR', item.prNo],
-                ['Tanggal PR', item.prDate],
+                ['PR Date', item.prDate],
                 ['No PO', item.poNo],
-                ['Tanggal PO', item.poDate],
+                ['PO Date', item.poDate],
                 ['SES/GR', item.sesGrDate],
                 ['Description', item.description]
             ];
@@ -5377,8 +6092,8 @@
             }
         }
 
-        function showDashboardPage(page, event) {
-            event.preventDefault();
+        function showDashboardPage(page, event, loadPageData = true) {
+            event?.preventDefault();
             if (['history', 'users'].includes(page) && currentUser?.accessLevel !== 'Admin') {
                 alert('Only Admin users can open this page.');
                 return;
@@ -5388,6 +6103,7 @@
                 package: 'packagePage',
                 equipment: 'equipmentPage',
                 procurement: 'procurementPage',
+                'action-tracker': 'action-trackerPage',
                 history: 'historyPage',
                 users: 'usersPage'
             };
@@ -5406,20 +6122,24 @@
                 package: 'Search Package...',
                 equipment: 'Search Equipment...',
                 procurement: 'Search Procurement...',
+                'action-tracker': 'Search Action Tracker...',
                 history: 'Search History...',
                 users: 'Search Users...'
             };
             document.getElementById('recordSearch').placeholder = searchPlaceholders[page] || 'Search...';
 
-            if (page === 'procurement') loadProcurementItems();
-            else if (page === 'history') loadHistory();
-            else if (page === 'users') loadUsers();
+            if (loadPageData) {
+                if (page === 'procurement') loadProcurementItems();
+                else if (page === 'action-tracker') loadActionTracker();
+                else if (page === 'history') loadHistory();
+                else if (page === 'users') loadUsers();
+            }
 
             if (window.innerWidth < 768) {
                 sidebar.classList.add('-translate-x-full');
             }
 
-            if (!['history', 'users'].includes(page)) filterCurrentTable();
+            if (!['history', 'users', 'action-tracker'].includes(page)) filterCurrentTable();
         }
 
         function switchFormType() {
